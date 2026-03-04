@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    container_name: football_postgres_vault
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: REDACTED_ROTATE_ME
+      POSTGRES_DB: football_data
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

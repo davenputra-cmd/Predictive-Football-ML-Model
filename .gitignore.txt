@@ -1,0 +1,16 @@
+# Environments
+venv/
+env/
+.env
+__pycache__/
+
+# Browser Cache & Scraper Temp Files
+scoped_dir*/
+uc_*/
+
+# Local Database Files
+postgres_data/
+
+# Specific local files to ignore
+target_teams.txt
+*.log
