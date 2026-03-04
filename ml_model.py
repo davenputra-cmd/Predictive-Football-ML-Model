@@ -41,7 +41,7 @@ X = df[feature_columns]
 y = df['Target_Injured']
 
 # 3. Train/Test Split
-print("Splitting data into 80% Training and 20% Testing sets...")
+print("Splitting the dataset (80/20)...")
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
 neg_count = (y_train == 0).sum()
@@ -51,8 +51,8 @@ scale_weight = neg_count / pos_count if pos_count > 0 else 1
 # 4. Initialize and Train the XGBoost Model (Hyperparameters Tweaked)
 print("Training the XGBoost Algorithm on 10 Premier League teams...")
 xgb_model = xgb.XGBClassifier(
-    n_estimators=100,      # Increased from 100 (more trees)
-    max_depth=4,           # Decreased from 4 (simpler trees to prevent overfitting)
+    n_estimators=100,      
+    max_depth=4,           
     learning_rate=0.1, 
     scale_pos_weight=scale_weight,
     random_state=42,
