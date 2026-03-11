@@ -1,6 +1,10 @@
-# Premier League Injury Risk Predictor
+# Football Injury Risk Predictor
 
-This project is an automated, end-to-end data engineering and machine learning pipeline designed to predict injury risk in professional football. Rather than relying solely on total minutes played, the system continuously extracts match logs and medical records to calculate cumulative physiological strain—specifically isolating fixture congestion (matches on less than 4 days of rest) and structural injury memory. 
+**Languages:** [English](README.md) | [Deutsch](README-de.md)
+
+---
+
+This project is an automated, end-to-end data engineering and machine learning pipeline designed to predict injury risk in professional football. Teams from the English Premier League are used as the example here, but the codes can be adjusted to any number of leagues and teams. Rather than relying solely on total minutes played, the system continuously extracts match logs and medical records to calculate cumulative physiological strain—specifically isolating fixture congestion (matches on less than 4 days of rest) and structural injury memory. 
 
 An XGBoost classification algorithm processes these workloads to forecast immediate injury risk, with the results deployed to an interactive Streamlit web dashboard for squad-wide and player-specific monitoring.
 
