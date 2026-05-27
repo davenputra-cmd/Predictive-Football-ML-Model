@@ -41,7 +41,7 @@ if inspector.has_table(target_table):
         pass
 
 options = uc.ChromeOptions()
-driver = uc.Chrome(options=options, version_main=145)
+driver = uc.Chrome(options=options, version_main=148)
 
 try:
     print("Establishing trusted session...")

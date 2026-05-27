@@ -37,7 +37,7 @@ if inspector.has_table(table_name):
         print("Could not read existing checkpoint. Starting fresh.")
 
 options = uc.ChromeOptions()
-driver = uc.Chrome(options=options, version_main=145)
+driver = uc.Chrome(options=options, version_main=148)
 
 try:
     print("Establishing trusted session...")

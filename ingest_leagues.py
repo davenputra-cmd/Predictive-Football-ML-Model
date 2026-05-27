@@ -13,7 +13,7 @@ print("Checking Details on desired Leagues...")
 TARGET_LEAGUE = "Premier League"
 
 options = uc.ChromeOptions()
-driver = uc.Chrome(options=options, version_main=145)
+driver = uc.Chrome(options=options, version_main=148)
 
 target_teams = []
 
