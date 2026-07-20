@@ -2,6 +2,10 @@
 
 **Languages:** [English](README.md) | [Deutsch](README-de.md)
 
+## Live App
+
+[Open the Football Injury Risk Dashboard](https://predictive-football-ml-model-dp.streamlit.app/)
+
 ---
 
 This project is an automated, end-to-end data engineering and machine learning pipeline designed to predict injury risk in professional football. Teams from the English Premier League are used as the example here, but the codes can be adjusted to any number of leagues and teams. Rather than relying solely on total minutes played, the system continuously extracts match logs and medical records to calculate cumulative physiological strain—specifically isolating fixture congestion (matches on less than 4 days of rest) and structural injury memory. 

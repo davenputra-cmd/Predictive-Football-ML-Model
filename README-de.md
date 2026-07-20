@@ -2,6 +2,10 @@
 
 **Sprachen:** [English](README.md) | [Deutsch](README-de.md)
 
+## Live-App
+
+[Dashboard zur Vorhersage des Verletzungsrisikos öffnen](https://predictive-football-ml-model-dp.streamlit.app/)
+
 ---
 
 Dieses Projekt ist eine automatisierte End-to-End-Data-Engineering- und Machine-Learning-Pipeline zur Vorhersage des Verletzungsrisikos im Profifußball. Als Beispiel dienen hier Mannschaften aus der englischen Premier League, aber die Codes können an beliebig viele Ligen und Mannschaften angepasst werden. Anstatt sich nur auf die insgesamt gespielten Minuten zu verlassen, extrahiert das System kontinuierlich Spielprotokolle und medizinische Aufzeichnungen, um die kumulative physiologische Belastung zu berechnen – wobei insbesondere eine hohe Spieldichte (Spiele mit weniger als 4 Tagen Pause) und die strukturelle Verletzungshistorie isoliert betrachtet werden.
