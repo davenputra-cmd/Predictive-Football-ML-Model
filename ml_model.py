@@ -8,16 +8,15 @@ from sklearn.metrics import classification_report, accuracy_score
 import xgboost as xgb
 import joblib
 
+from config import DATASET_PATH, LEAGUE_PREFIX, MODEL_PATH, TARGET_LEAGUE, require_database_url
+
 print("Starting the Premier League XGBoost Model...")
 
 # 1. Connect and load the multi-team data
-TARGET_LEAGUE = "Premier League"
-prefix = TARGET_LEAGUE.lower().replace(' ', '_')
-db_url = 'postgresql://admin:REDACTED_ROTATE_ME@localhost:5432/football_data'
-engine = create_engine(db_url)
+engine = create_engine(require_database_url())
 
 print("Pulling the unified ML dataset from the vault...")
-df = pd.read_sql(f'SELECT * FROM "{prefix}_ml_dataset"', engine)
+df = pd.read_sql(f'SELECT * FROM "{LEAGUE_PREFIX}_ml_dataset"', engine)
 
 # --- DATA VALIDATION CHECK ---
 print(f"\n[DATA CHECK] Total Player-Seasons Loaded: {df.shape[0]}")
@@ -86,6 +85,6 @@ print("\nModel training complete.")
 
 # 9. Export for Streamlit Deployment
 print("\n--- EXPORTING ARTIFACTS ---")
-joblib.dump(xgb_model, 'xgboost_injury_model.pkl')
-df.to_csv('premier_league_ml_dataset.csv', index=False)
+joblib.dump(xgb_model, MODEL_PATH)
+df.to_csv(DATASET_PATH, index=False)
 print("Successfully saved the model and CSV for the web dashboard.")

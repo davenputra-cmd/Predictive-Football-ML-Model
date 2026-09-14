@@ -3,14 +3,14 @@
 # Functions overtaken by ml_features.py
 import pandas as pd
 from sqlalchemy import create_engine
+import os
 
 print("Starting the ML Dataset Builder...")
 
 TARGET_TEAM = "Manchester Utd"
 team_prefix = TARGET_TEAM.lower().replace(' ', '_')
 
-db_url = 'postgresql://admin:REDACTED_ROTATE_ME@localhost:5432/football_data'
-engine = create_engine(db_url)
+engine = create_engine(os.environ["DATABASE_URL"])
 
 # 1. Load both tables from the vault
 print("Pulling Features and Injury logs from the vault...")

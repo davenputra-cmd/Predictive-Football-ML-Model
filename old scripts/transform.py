@@ -3,6 +3,7 @@
 # Obsolete due to ingest_full.py no longer take data based off position and therefore need no more compiling
 import pandas as pd
 from sqlalchemy import create_engine, inspect
+import os
 
 print("Starting the Data Transformer Engine...")
 
@@ -13,8 +14,7 @@ TARGET_TEAM = "Manchester Utd"
 TARGET_POSITIONS = ['gk', 'df', 'mf', 'fw'] 
 # ==========================================
 
-db_url = 'postgresql://admin:REDACTED_ROTATE_ME@localhost:5432/football_data'
-engine = create_engine(db_url)
+engine = create_engine(os.environ["DATABASE_URL"])
 inspector = inspect(engine) 
 
 team_prefix = TARGET_TEAM.lower().replace(' ', '_')

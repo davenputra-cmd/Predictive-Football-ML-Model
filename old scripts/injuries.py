@@ -9,13 +9,13 @@ from selenium.webdriver.common.keys import Keys
 from bs4 import BeautifulSoup
 import time
 from io import StringIO
+import os
 
 print("Starting the Transfermarkt Injury Spider...")
 
 # Configuration
 TARGET_TEAM = "Manchester Utd"
-db_url = 'postgresql://admin:REDACTED_ROTATE_ME@localhost:5432/football_data'
-engine = create_engine(db_url)
+engine = create_engine(os.environ["DATABASE_URL"])
 team_prefix = TARGET_TEAM.lower().replace(' ', '_')
 master_table = f"{team_prefix}_master_history"
 
@@ -32,7 +32,7 @@ except Exception as e:
 
 # 2. Initialize the stealth browser
 options = uc.ChromeOptions()
-driver = uc.Chrome(options=options, version_main=145)
+driver = uc.Chrome(options=options)
 
 all_injuries = []
 

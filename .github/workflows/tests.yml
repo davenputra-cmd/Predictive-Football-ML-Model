@@ -1,0 +1,29 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.12 tracks the Streamlit Cloud runtime, 3.13 tracks local development.
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install pinned dependencies
+        # Installing the real pin set also proves requirements.txt still resolves,
+        # which is what keeps local, CI and the deployed dashboard in agreement.
+        run: pip install -r requirements-dev.txt
+      - name: Run tests
+        run: pytest -q

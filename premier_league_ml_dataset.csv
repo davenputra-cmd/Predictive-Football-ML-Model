@@ -114,9 +114,9 @@ Benjamin Šeško,Manchester Utd,2025-2026,1756.0,29,9.9,8,33.0,1,0.0,0
 Bernardo Silva,Manchester City,2023-2024,4506.0,58,5.6,27,13.0,1,0.0,0
 Bernardo Silva,Manchester City,2024-2025,5050.0,63,5.9,28,3.0,1,13.0,0
 Bernardo Silva,Manchester City,2025-2026,3072.0,42,5.8,25,0.0,0,3.0,0
-Boubacar Kamara,Aston Villa,2023-2024,2438.0,32,5.9,17,263.0,1,0.0,1
-Boubacar Kamara,Aston Villa,2024-2025,2883.0,42,11.2,25,20.0,1,263.0,1
-Boubacar Kamara,Aston Villa,2025-2026,1705.0,26,8.8,14,167.0,1,20.0,1
+Boubacar Kamara,Aston Villa,2023-2024,2438.0,32,5.9,17,263.0,1,0.0,0
+Boubacar Kamara,Aston Villa,2024-2025,2883.0,42,11.2,25,20.0,1,263.0,0
+Boubacar Kamara,Aston Villa,2025-2026,1705.0,26,8.8,14,167.0,1,20.0,0
 Bradley Burrowes,Aston Villa,2024-2025,628.0,10,17.1,0,0.0,0,0.0,0
 Bradley Burrowes,Aston Villa,2025-2026,622.0,8,41.9,0,0.0,0,0.0,0
 Bruno Fernandes,Manchester Utd,2023-2024,5262.0,60,5.3,31,13.0,1,0.0,0
@@ -157,9 +157,9 @@ Christian Nørgaard,Arsenal,2025-2026,980.0,19,14.1,5,32.0,1,35.0,0
 Cody Gakpo,Liverpool,2023-2024,3674.0,63,5.1,38,0.0,0,0.0,0
 Cody Gakpo,Liverpool,2024-2025,3647.0,62,5.6,35,16.0,1,0.0,0
 Cody Gakpo,Liverpool,2025-2026,3076.0,42,6.3,24,19.0,1,16.0,0
-Conor Bradley,Liverpool,2023-2024,1813.0,27,7.5,15,150.0,1,0.0,1
-Conor Bradley,Liverpool,2024-2025,2090.0,37,9.8,14,82.0,1,150.0,1
-Conor Bradley,Liverpool,2025-2026,1600.0,26,8.2,14,215.0,1,82.0,1
+Conor Bradley,Liverpool,2023-2024,1813.0,27,7.5,15,150.0,1,0.0,0
+Conor Bradley,Liverpool,2024-2025,2090.0,37,9.8,14,82.0,1,150.0,0
+Conor Bradley,Liverpool,2025-2026,1600.0,26,8.2,14,215.0,1,82.0,0
 Conor Gallagher,Chelsea,2023-2024,4432.0,60,5.5,21,5.0,1,0.0,0
 Conor Gallagher,Atlético Madrid,2024-2025,2762.0,55,6.5,29,0.0,0,5.0,0
 Conor Gallagher,Tottenham Hotspur,2025-2026,1606.0,34,7.4,18,0.0,0,0.0,0
@@ -601,9 +601,9 @@ Micky van de Ven,Tottenham Hotspur,2024-2025,2012.0,28,12.5,8,134.0,1,76.0,0
 Micky van de Ven,Tottenham Hotspur,2025-2026,3411.0,39,6.8,19,7.0,1,134.0,0
 Mike Trésor,Burnley,2023-2024,909.0,24,12.7,10,39.0,1,0.0,0
 Mike Trésor,Burnley,2025-2026,49.0,6,99.7,1,62.0,1,39.0,0
-Mikel Merino,Real Sociedad,2023-2024,4074.0,55,5.7,26,14.0,1,0.0,1
-Mikel Merino,Arsenal,2024-2025,3049.0,54,6.4,34,51.0,1,14.0,1
-Mikel Merino,Arsenal,2025-2026,2351.0,39,5.9,28,123.0,1,51.0,1
+Mikel Merino,Real Sociedad,2023-2024,4074.0,55,5.7,26,14.0,1,0.0,0
+Mikel Merino,Arsenal,2024-2025,3049.0,54,6.4,34,51.0,1,14.0,0
+Mikel Merino,Arsenal,2025-2026,2351.0,39,5.9,28,123.0,1,51.0,0
 Milos Kerkez,Bournemouth,2023-2024,3137.0,44,7.3,19,0.0,0,0.0,0
 Milos Kerkez,Bournemouth,2024-2025,3814.0,45,7.5,11,0.0,0,0.0,0
 Milos Kerkez,Liverpool,2025-2026,2950.0,41,6.8,19,0.0,0,0.0,0
@@ -842,9 +842,9 @@ Viktor Gyökeres,Arsenal,2025-2026,2767.0,41,7.0,23,27.0,1,71.0,0
 Virgil van Dijk,Liverpool,2023-2024,5127.0,61,5.3,32,4.0,1,0.0,0
 Virgil van Dijk,Liverpool,2024-2025,5444.0,60,5.8,32,3.0,1,4.0,0
 Virgil van Dijk,Liverpool,2025-2026,4050.0,45,5.8,26,0.0,0,3.0,0
-Wataru Endo,Liverpool,2023-2024,3739.0,56,5.5,27,11.0,1,0.0,1
-Wataru Endo,Liverpool,2024-2025,1562.0,40,9.1,11,0.0,0,11.0,1
-Wataru Endo,Liverpool,2025-2026,642.0,14,17.6,2,188.0,1,0.0,1
+Wataru Endo,Liverpool,2023-2024,3739.0,56,5.5,27,11.0,1,0.0,0
+Wataru Endo,Liverpool,2024-2025,1562.0,40,9.1,11,0.0,0,11.0,0
+Wataru Endo,Liverpool,2025-2026,642.0,14,17.6,2,188.0,1,0.0,0
 Wellity Omoruyi,Liverpool,2024-2025,623.0,9,23.5,0,0.0,0,0.0,0
 Wellity Omoruyi,Liverpool,2025-2026,833.0,10,32.2,3,0.0,0,0.0,0
 Will Wright,Salford City FC,2024-2025,73.0,3,24.5,0,0.0,0,0.0,0

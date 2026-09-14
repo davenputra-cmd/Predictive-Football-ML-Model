@@ -1,25 +1,34 @@
 import pandas as pd
 from sqlalchemy import create_engine, inspect
 import undetected_chromedriver as uc
-from selenium.webdriver.common.by import By
 from bs4 import BeautifulSoup
 import time
 from io import StringIO
 import sys
 
+from config import (
+    FBREF_LEAGUE_URL,
+    FBREF_WAIT_SECONDS,
+    LEAGUE_PREFIX,
+    SCRAPE_SEASONS,
+    TARGET_LEAGUE,
+    TARGET_TEAMS_FILE,
+    chrome_driver_kwargs,
+    require_database_url,
+)
+from fbref_utils import wait_for_fbref_standings
+
 print("Starting the Multi-Team Match Log Spider...")
 
-TARGET_LEAGUE = "Premier League"
 # We now use a unified table for the whole league
-table_name = f"{TARGET_LEAGUE.lower().replace(' ', '_')}_raw_matchlogs"
+table_name = f"{LEAGUE_PREFIX}_raw_matchlogs"
 
-db_url = 'postgresql://admin:REDACTED_ROTATE_ME@localhost:5432/football_data'
-engine = create_engine(db_url)
+engine = create_engine(require_database_url())
 inspector = inspect(engine)
 
 # 1. Read the Target Teams from Reconnaissance
 try:
-    with open("target_teams.txt", "r", encoding="utf-8") as f:
+    with TARGET_TEAMS_FILE.open("r", encoding="utf-8") as f:
         target_teams = [line.strip() for line in f if line.strip()]
     print(f"Loaded {len(target_teams)} teams from the reconnaissance file.")
 except FileNotFoundError:
@@ -37,25 +46,30 @@ if inspector.has_table(table_name):
         print("Could not read existing checkpoint. Starting fresh.")
 
 options = uc.ChromeOptions()
-driver = uc.Chrome(options=options, version_main=148)
+driver = uc.Chrome(options=options, **chrome_driver_kwargs())
 
 try:
     print("Establishing trusted session...")
-    driver.get("https://fbref.com/en/comps/")
-    time.sleep(6)
+    league_url = FBREF_LEAGUE_URL
 
-    # Find the main League URL dynamically
-    soup = BeautifulSoup(driver.page_source, 'html.parser')
-    league_url = None
-    for a in soup.find_all('a'):
-        if a.text and TARGET_LEAGUE.lower() in a.text.lower():
-            if a.has_attr('href') and '/comps/' in a['href']:
-                league_url = "https://fbref.com" + a['href']
-                break
+    # Prefer the stable configured competition page. Discover from the index
+    # only when a URL has not been configured for the selected league.
+    if not league_url:
+        driver.get("https://fbref.com/en/comps/")
+        time.sleep(6)
+        soup = BeautifulSoup(driver.page_source, 'html.parser')
+        for a in soup.find_all('a'):
+            if a.text and TARGET_LEAGUE.lower() in a.text.lower():
+                if a.has_attr('href') and '/comps/' in a['href']:
+                    league_url = "https://fbref.com" + a['href']
+                    break
             
     if not league_url:
         print(f"Critical Error: Could not find the main link for {TARGET_LEAGUE}.")
-        sys.exit()
+        sys.exit(1)
+
+    driver.get(league_url)
+    wait_for_fbref_standings(driver, FBREF_WAIT_SECONDS)
 
     # 3. Loop through the 10 teams
     for team_name in target_teams:
@@ -64,7 +78,7 @@ try:
         print(f"=========================================")
         
         driver.get(league_url)
-        time.sleep(5)
+        wait_for_fbref_standings(driver, FBREF_WAIT_SECONDS)
         
         league_soup = BeautifulSoup(driver.page_source, 'html.parser')
         team_url = None
@@ -118,7 +132,7 @@ try:
                         matches_cell = row.find('td', {'data-stat': 'matches'})
                         if matches_cell and matches_cell.find('a'):
                             match_url = "https://fbref.com" + matches_cell.find('a')['href']
-                            if any(season in match_url for season in ['2023-2024', '2024-2025', '2025-2026']):
+                            if any(season in match_url for season in SCRAPE_SEASONS):
                                 match_log_links.append(match_url)
                 
                 match_log_links = list(set(match_log_links))
@@ -159,6 +173,7 @@ try:
 finally:
     try:
         driver.quit()
+        driver.__class__.__del__ = lambda self: None
     except:
         pass
     print("Multi-team extraction complete.")

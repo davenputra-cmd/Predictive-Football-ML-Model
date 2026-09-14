@@ -4,13 +4,13 @@
 import pandas as pd
 from sqlalchemy import create_engine
 import numpy as np
+import os
 
 print("Starting the Fixture Congestion Engine...")
 
 TARGET_TEAM = "Manchester Utd"
 team_prefix = TARGET_TEAM.lower().replace(' ', '_')
-db_url = 'postgresql://admin:REDACTED_ROTATE_ME@localhost:5432/football_data'
-engine = create_engine(db_url)
+engine = create_engine(os.environ["DATABASE_URL"])
 
 print("Pulling raw match logs from the vault...")
 df_logs = pd.read_sql(f'SELECT * FROM "{team_prefix}_raw_matchlogs"', engine)

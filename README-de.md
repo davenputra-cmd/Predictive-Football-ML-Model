@@ -6,54 +6,113 @@
 
 [Dashboard zur Vorhersage des Verletzungsrisikos öffnen](https://predictive-football-ml-model-dp.streamlit.app/)
 
----
+## Überblick
 
-Dieses Projekt ist eine automatisierte End-to-End-Data-Engineering- und Machine-Learning-Pipeline zur Vorhersage des Verletzungsrisikos im Profifußball. Als Beispiel dienen hier Mannschaften aus der englischen Premier League, aber die Codes können an beliebig viele Ligen und Mannschaften angepasst werden. Anstatt sich nur auf die insgesamt gespielten Minuten zu verlassen, extrahiert das System kontinuierlich Spielprotokolle und medizinische Aufzeichnungen, um die kumulative physiologische Belastung zu berechnen – wobei insbesondere eine hohe Spieldichte (Spiele mit weniger als 4 Tagen Pause) und die strukturelle Verletzungshistorie isoliert betrachtet werden.
+Dieses Projekt ist ein End-to-End-Prototyp für Data Engineering und Machine Learning zur Analyse des Verletzungsrisikos im Profifußball. Es sammelt Spielprotokolle von FBref und Verletzungshistorien von Transfermarkt, speichert sie in PostgreSQL, erstellt Belastungsmerkmale, trainiert einen XGBoost-Klassifikator und zeigt die Ergebnisse auf Mannschaftsebene in Streamlit.
 
-Ein XGBoost-Klassifizierungsalgorithmus verarbeitet diese Belastungsdaten, um das unmittelbare Verletzungsrisiko vorherzusagen. Die Ergebnisse werden in einem interaktiven Streamlit-Web-Dashboard für die teamweite und spielerspezifische Überwachung bereitgestellt.
+Das aktuelle Beispiel umfasst zehn Premier-League-Vereine – die fünf bestplatzierten und fünf letztplatzierten Mannschaften zum Zeitpunkt des Liga-Scrapings. Der eingecheckte Demonstrationsdatensatz enthält **889 Spieler-Saisons aus drei Spielzeiten**.
+
+> **Modellstatus:** Das aktuelle Modell ist ein Forschungsprototyp und keine medizinische Beratung. Es klassifiziert Verletzungen auf Saisonbasis anhand saisonweiter Belastungswerte. In einer späteren Phase wird es durch zeitbasierte Spieler-Snapshots und echte zukünftige Vorhersagefenster ersetzt. Erst danach kann die Wahrscheinlichkeit als kurzfristiges Verletzungsrisiko interpretiert werden.
 
 ## Tech-Stack
-* **Datenextraktion:** Python, Selenium, undetected_chromedriver, BeautifulSoup
-* **Datenspeicherung:** PostgreSQL (Containerisiert über Docker)
-* **Datenverarbeitung & Engineering:** Pandas, NumPy
-* **Machine Learning:** Scikit-Learn, XGBoost
-* **Web-UI / Datenvisualisierung:** Streamlit, Plotly
 
-## Systemarchitektur & Datenpipeline
-Das System arbeitet autonom, um aus rohen Webquellen einen analytischen Live-Datensatz zu erstellen.
+- **Extraktion:** Python, Selenium, undetected-chromedriver, Beautiful Soup
+- **Speicherung:** PostgreSQL 15 über Docker Compose
+- **Verarbeitung:** pandas und NumPy
+- **Machine Learning:** scikit-learn und XGBoost
+- **Dashboard:** Streamlit und Plotly
+- **Tests:** pytest
 
-1. **Extraktion (Spiders):** Benutzerdefinierte Selenium-Spiders umgehen Cloudflare-Schutzmaßnahmen, um rohe Spielprotokolle von FBref und historische medizinische Aufzeichnungen von Transfermarkt zu scrapen.
-2. **Speicherung (The Vault):** Die rohen HTML-Daten werden in strukturierte DataFrames geparst und direkt in eine containerisierte PostgreSQL-Datenbank geladen.
-3. **Feature Engineering:** Das System berechnet physiologische Belastungsmetriken (z. B. Ruhetage zwischen Spielen) und löst Transfers zur Saisonmitte auf.
-4. **Inferenz:** Das XGBoost-Modell wendet historische, erlernte Gewichtungen auf aktuelle Spielerdaten an, um eine prozentuale Verletzungswahrscheinlichkeit zuzuweisen.
+## Pipeline
 
-## Gelöste technische Hauptherausforderungen
+1. `ingest_leagues.py` ermittelt die fünf best- und letztplatzierten Vereine der konfigurierten Liga.
+2. `ingest_full.py` sammelt Spielerprotokolle für die konfigurierten Spielzeiten.
+3. `injuries_leagues.py` sammelt die Verletzungshistorien dieser Spieler.
+4. `ml_features.py` erstellt die Spieler-Saison-Tabelle für das Modell.
+5. `ml_model.py` trainiert das Modell und exportiert CSV- und Modellartefakte.
+6. `app.py` stellt die exportierten Artefakte über Streamlit bereit.
 
-### 1. Der Filter für Transfers zur Saisonmitte & verliehene Spieler
-Im Profisport wechseln Spieler häufig während der Saison das Team. Eine naive Datenzusammenführung würde die physische Ermüdung eines Spielers auf zwei separate Vereine aufteilen und das Vorhersagemodell verfälschen.
-* **Die Lösung:** Die Pipeline verwendet einen **dynamischen Spieltag-Filter**. Sie scannt den absolut letzten Premier-League-Spieltag, an dem ein Spieler in der aktuellen Saison teilgenommen hat, weist diesen als sein wahres `Current_Team` zu und rollt mathematisch alle vorherigen Minuten und die Ermüdung von alten Vereinen in diese einzige aktuelle Zeile. Gleichzeitig werden Spieler, die in ausländische Ligen verliehen wurden, aus den Daten bereinigt.
+## Lokale Einrichtung
 
-### 2. Zeitliche Verletzungsverankerung & Formatkollisionen
-Kollisionen zwischen europäischen und amerikanischen Datumsformaten verursachten falsche mathematische Markierungen für aktive Verletzungen. Darüber hinaus führten historische Verletzungen ohne definitives Rückkehrdatum dazu, dass "Geisterverletzungen" das Modell noch Jahre später beeinträchtigten.
-* **Die Lösung:** Es wurden strikte zeitliche Anker und ein explizites Parsing europäischer Datumsformate (`TT/MM/JJJJ`) implementiert. Das System isoliert nur das einzige, aktuellste medizinische Ereignis pro Spieler und wendet ein strenges Ablaufzeitfenster von 30 Tagen auf nicht dokumentierte Rückkehrdaten an.
+### 1. Umgebung erstellen und Abhängigkeiten installieren
 
-## Machine Learning Performance (XGBoost)
-Das Modell trainiert derzeit mit einem Datensatz von **856 Spieler-Saisons** aus der gesamten Premier League.
-
-* **Gesamtgenauigkeit:** 65,12%
-* **Injury Recall (Trefferquote bei Verletzungen):** 70% (Das Modell identifiziert erfolgreich 70% der tatsächlichen Verletzungsfälle).
-* **Optimierungsstrategie:** Der Algorithmus priorisiert den Recall gegenüber der absoluten Präzision. Im Profisport ist ein falsch-positives Ergebnis (einem gesunden Spieler eine Pause zu gönnen) deutlich vorzuziehen gegenüber einem falsch-negativen Ergebnis (einen anfälligen Spieler einzusetzen, der dann eine schwere Verletzung erleidet).
-
-### Hauptursachen für Verletzungen (Feature Importance)
-1. **Spiele mit kurzer Ruhepause (31,34%):** Teilnahme an Spielen mit 4 Tagen oder weniger Erholungszeit.
-2. **Tage vorheriger Verletzungen (30,84%):** Kumulierte Tage in der medizinischen Rehabilitation während der vorherigen Saison.
-3. **Gespielte Spiele insgesamt (13,66%)**
-4. **Durchschnittliche Ruhetage (12,19%)**
-5. **Kumulierte gespielte Minuten (11,97%)**
-
-## Lokale Einrichtung & Nutzung
-
-### 1. Umgebung & Datenbank
-Klonen Sie das Repository und installieren Sie die Abhängigkeiten:
 ```bash
-pip install -r requirements.txt
+python -m venv .venv
+source .venv/Scripts/activate  # Git Bash unter Windows
+python -m pip install --upgrade pip
+pip install -r requirements-dev.txt
+```
+
+Drei gestaffelte Pin-Dateien halten das bereitgestellte Dashboard, die Pipeline und die CI konsistent:
+
+| Datei | Inhalt | Verwendet von |
+| --- | --- | --- |
+| `requirements.txt` | Nur Dashboard-Laufzeit | Streamlit Cloud, `app.py` |
+| `requirements-pipeline.txt` | Ergänzt Scraping-, PostgreSQL- und Trainingsabhängigkeiten | `ingest_*.py`, `ml_*.py` |
+| `requirements-dev.txt` | Ergänzt `pytest` | Lokale Entwicklung, CI |
+
+Die Pins entsprechen der Umgebung, die `xgboost_injury_model.pkl` exportiert. Dadurch lädt das Dashboard das Modell stets mit derselben XGBoost-Hauptversion.
+
+### 2. Lokale Einstellungen konfigurieren
+
+Kopiere die Beispieldatei und ersetze das Platzhalterpasswort der Datenbank:
+
+```bash
+cp .env.example .env
+```
+
+`DATABASE_URL` und `POSTGRES_PASSWORD` in `.env` müssen dasselbe Passwort verwenden. Die Datei `.env` wird von Git ignoriert und darf niemals committed werden.
+
+| Variable | Zweck | Standard/Beispiel |
+| --- | --- | --- |
+| `TARGET_LEAGUE` | Vom Scraper ermittelte Liga | `Premier League` |
+| `FBREF_LEAGUE_URL` | Direkte Liga-URL, die die unzuverlässige Indexsuche vermeidet | Premier-League-URL |
+| `FBREF_WAIT_SECONDS` | Wartezeit für die FBref-Sicherheitsprüfung | `120` |
+| `DATABASE_URL` | SQLAlchemy-Verbindung zu PostgreSQL | Für Pipeline-Skripte erforderlich |
+| `SCRAPE_SEASONS` | Kommagetrennte Spielzeiten | `2023-2024,2024-2025,2025-2026` |
+| `CHROME_VERSION` | Optionale Chrome-Hauptversion | Automatische Erkennung, wenn leer |
+| `CHROME_PROFILE_DIR` | Ignoriertes lokales Profil für Verifizierungs-Cookies | `.chrome-profile` |
+| `DATASET_PATH` | CSV-Artefakt für das Dashboard | `premier_league_ml_dataset.csv` |
+| `MODEL_PATH` | Trainiertes Modellartefakt | `xgboost_injury_model.pkl` |
+
+### 3. PostgreSQL starten
+
+```bash
+docker compose up -d db
+```
+
+### 4. Pipeline ausführen
+
+```bash
+python ingest_leagues.py
+python ingest_full.py
+python injuries_leagues.py
+python ml_features.py
+python ml_model.py
+```
+
+Das Scraping hängt von den Strukturen und Nutzungsbedingungen externer Websites ab. Verwende verantwortungsvolle Abfrageraten und stelle sicher, dass deine Nutzung den Richtlinien der Quellseiten entspricht.
+
+### 5. Dashboard starten
+
+```bash
+streamlit run app.py
+```
+
+## Tests
+
+Die Unit-Tests prüfen die Saisonzuordnung und die Logik für aktive Verletzungen ohne Browser oder Datenbank:
+
+```bash
+pytest -q
+```
+
+## Sicherheit
+
+- Laufzeitgeheimnisse werden aus `.env` oder Umgebungsvariablen gelesen.
+- `.env.example` enthält nur Platzhalter und kann sicher committed werden.
+- Falls das frühere Beispieldatenbankpasswort an anderer Stelle verwendet wurde, sollte es geändert werden. Das Entfernen aus den aktuellen Dateien löscht es nicht aus der Git-Historie.
+
+## Nächste Schritte
+
+In der nächsten Phase werden die Datenbank normalisiert und stabile Spieler-IDs eingeführt. Danach wird der Modelldatensatz von vollständigen Saisonzeilen auf zeitbasierte Snapshots mit echten zukünftigen Verletzungsfenstern und zeitlicher Validierung umgestellt.

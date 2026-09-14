@@ -5,26 +5,30 @@ import pandas as pd
 from sqlalchemy import create_engine
 import numpy as np
 
+from config import (
+    LEAGUE_PREFIX,
+    SCRAPE_SEASONS,
+    TARGET_LEAGUE,
+    TARGET_TEAMS_FILE,
+    require_database_url,
+)
+from feature_utils import (
+    assign_season,
+    convert_transfermarkt_season,
+    get_currently_injured_players,
+)
+
 print("Starting to build datasets for Feature Engineering...")
 
-TARGET_LEAGUE = "Premier League"
-prefix = TARGET_LEAGUE.lower().replace(' ', '_')
-
-db_url = 'postgresql://admin:REDACTED_ROTATE_ME@localhost:5432/football_data'
-engine = create_engine(db_url)
+engine = create_engine(require_database_url())
 
 print("Pulling Raw Match Logs and Injuries from the vault...")
-df_logs = pd.read_sql(f'SELECT * FROM "{prefix}_raw_matchlogs"', engine)
-df_injuries = pd.read_sql(f'SELECT * FROM "{prefix}_injuries"', engine)
+df_logs = pd.read_sql(f'SELECT * FROM "{LEAGUE_PREFIX}_raw_matchlogs"', engine)
+df_injuries = pd.read_sql(f'SELECT * FROM "{LEAGUE_PREFIX}_injuries"', engine)
 
 # --- 1. ENGINEER MATCH LOG FEATURES ---
 df_logs['Date'] = pd.to_datetime(df_logs['Date'], errors='coerce')
 df_logs = df_logs.dropna(subset=['Date'])
-
-def assign_season(date_val):
-    year = date_val.year
-    month = date_val.month
-    return f"{year}-{year + 1}" if month >= 7 else f"{year - 1}-{year}"
 
 df_logs['Season'] = df_logs['Date'].apply(assign_season)
 
@@ -66,15 +70,16 @@ features = df_played.groupby(['Player_Name', 'Current_Team', 'Season']).agg(
 features.rename(columns={'Current_Team': 'Team'}, inplace=True)
 features['Avg_Rest_Days'] = features['Avg_Rest_Days'].round(1).fillna(7.0)
 
-# 5. The Premier League Purge: Completely remove players whose 25/26 team is not in our target list
+# 5. Remove players whose current-season team is not in our target list.
 try:
-    with open('target_teams.txt', 'r') as f:
+    with TARGET_TEAMS_FILE.open('r', encoding='utf-8') as f:
         target_clubs = [line.strip() for line in f.readlines() if line.strip()]
     
-    # Identify what team every player played for at the very end of 2025-2026
-    current_season_teams = features[features['Season'] == '2025-2026'].groupby('Player_Name')['Team'].last()
+    # Identify each player's team at the end of the configured current season.
+    current_season = SCRAPE_SEASONS[-1]
+    current_season_teams = features[features['Season'] == current_season].groupby('Player_Name')['Team'].last()
     
-    # Keep only players whose final 25/26 team is actively in our target list
+    # Keep only players whose final current-season team is in our target list.
     valid_players = current_season_teams[current_season_teams.isin(target_clubs)].index.tolist()
     
     # Filter the entire dataset to only include these valid players
@@ -87,15 +92,7 @@ except FileNotFoundError:
 df_injuries['Days'] = df_injuries['Days'].astype(str).str.replace(' days', '', regex=False).str.replace('-', '0', regex=False)
 df_injuries['Days'] = pd.to_numeric(df_injuries['Days'], errors='coerce').fillna(0)
 
-def convert_season(tm_season):
-    try:
-        parts = str(tm_season).split('/')
-        if len(parts) == 2:
-            return f"20{parts[0]}-20{parts[1]}"
-    except: pass
-    return tm_season
-
-df_injuries['Season_Aligned'] = df_injuries['Season'].apply(convert_season)
+df_injuries['Season_Aligned'] = df_injuries['Season'].apply(convert_transfermarkt_season)
 
 season_injuries = df_injuries.groupby(['Player_Name', 'Season_Aligned'])['Days'].sum().reset_index()
 season_injuries.rename(columns={'Days': 'Total_Days_Injured', 'Season_Aligned': 'Season'}, inplace=True)
@@ -110,32 +107,12 @@ ml_dataset['Target_Injured'] = (ml_dataset['Total_Days_Injured'] > 0).astype(int
 ml_dataset = ml_dataset.sort_values(by=['Player_Name', 'Season'])
 ml_dataset['Days_Injured_Previous_Season'] = ml_dataset.groupby('Player_Name')['Total_Days_Injured'].shift(1).fillna(0)
 
-# 1. Filter out the healthy dummy rows so they do not confuse the math
-valid_injuries = df_injuries[df_injuries['Injury'] != 'None'].copy()
-
-# 2. Safely parse dates forcing the European format (DD/MM/YYYY)
-valid_injuries['from_date'] = pd.to_datetime(valid_injuries['from'], format='%d/%m/%Y', errors='coerce')
-valid_injuries['until_date'] = pd.to_datetime(valid_injuries['until'], format='%d/%m/%Y', errors='coerce')
-
-# 3. Sort chronologically and grab ONLY the single most recent injury per player
-latest_inj = valid_injuries.sort_values('from_date', ascending=False).groupby('Player_Name').first().reset_index()
-
-today = pd.Timestamp.now()
-thirty_days_ago = today - pd.Timedelta(days=30)
-
-# Flag 1: The return date is explicitly in the future
-future_condition = latest_inj['until_date'] > today
-
-# Flag 2: The return date is unknown (?), AND the injury started very recently (last 30 days)
-unknown_condition = latest_inj['until'].astype(str).str.contains(r'\?', na=False) & (latest_inj['from_date'] > thirty_days_ago)
-
-# Extract the final clean list
-currently_injured_players = latest_inj[future_condition | unknown_condition]['Player_Name'].tolist()
+currently_injured_players = get_currently_injured_players(df_injuries)
 
 # Add the operational business logic flag
 ml_dataset['Is_Currently_Injured'] = ml_dataset['Player_Name'].isin(currently_injured_players).astype(int)
 
-table_name = f"{prefix}_ml_dataset"
+table_name = f"{LEAGUE_PREFIX}_ml_dataset"
 ml_dataset.to_sql(table_name, engine, if_exists='replace', index=False)
 
 print(f"\nDataset for the entire {TARGET_LEAGUE} is completed.")

@@ -11,6 +11,7 @@ import undetected_chromedriver as uc
 from selenium.webdriver.common.by import By
 from bs4 import BeautifulSoup
 import time
+import os
 
 print("Starting the App...")
 
@@ -23,11 +24,10 @@ TARGET_POSITION = "FW"  # Options: 'GK', 'DF', 'MF', 'FW', or 'ALL'
 # ==========================================
 
 # Format: postgresql://user:password@localhost:port/database_name
-db_url = 'postgresql://admin:REDACTED_ROTATE_ME@localhost:5432/football_data'
-engine = create_engine(db_url)
+engine = create_engine(os.environ["DATABASE_URL"])
 
 options = uc.ChromeOptions()
-driver = uc.Chrome(options=options, version_main=145)
+driver = uc.Chrome(options=options)
 
 try:
     # 1. Build Trust & Navigate to Team Page

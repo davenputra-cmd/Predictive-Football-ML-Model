@@ -3,6 +3,8 @@ import pandas as pd
 import joblib
 import plotly.graph_objects as go
 
+from config import DATASET_PATH, MODEL_PATH
+
 # 1. Page Configuration
 st.set_page_config(page_title="Football Injury Predictor", layout="wide")
 st.title("Premier League Injury Risk Dashboard")
@@ -11,11 +13,11 @@ st.markdown("Predictive analytics powered by XGBoost and physiological match loa
 # 2. Load the Artifacts
 @st.cache_data
 def load_data():
-    return pd.read_csv('premier_league_ml_dataset.csv')
+    return pd.read_csv(DATASET_PATH)
 
 @st.cache_resource
 def load_model():
-    return joblib.load('xgboost_injury_model.pkl')
+    return joblib.load(MODEL_PATH)
 
 df_raw = load_data()
 model = load_model()

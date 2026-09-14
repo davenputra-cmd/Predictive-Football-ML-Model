@@ -9,15 +9,20 @@ import time
 import urllib.parse
 from io import StringIO
 
+from config import (
+    LEAGUE_PREFIX,
+    TARGET_LEAGUE,
+    chrome_driver_kwargs,
+    require_database_url,
+)
+
 print("Starting the Multi-Team Injury Spider...")
 
-TARGET_LEAGUE = "Premier League"
 # Use the unified league tables
-source_table = f"{TARGET_LEAGUE.lower().replace(' ', '_')}_raw_matchlogs"
-target_table = f"{TARGET_LEAGUE.lower().replace(' ', '_')}_injuries"
+source_table = f"{LEAGUE_PREFIX}_raw_matchlogs"
+target_table = f"{LEAGUE_PREFIX}_injuries"
 
-db_url = 'postgresql://admin:REDACTED_ROTATE_ME@localhost:5432/football_data'
-engine = create_engine(db_url)
+engine = create_engine(require_database_url())
 inspector = inspect(engine)
 
 # 1. Get the list of players we just scraped from FBref
@@ -41,7 +46,7 @@ if inspector.has_table(target_table):
         pass
 
 options = uc.ChromeOptions()
-driver = uc.Chrome(options=options, version_main=148)
+driver = uc.Chrome(options=options, **chrome_driver_kwargs())
 
 try:
     print("Establishing trusted session...")

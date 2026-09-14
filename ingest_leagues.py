@@ -2,48 +2,51 @@
 
 import pandas as pd
 import undetected_chromedriver as uc
-from selenium.webdriver.common.by import By
 from bs4 import BeautifulSoup
 import time
 from io import StringIO
 import sys
 
+from config import (
+    FBREF_LEAGUE_URL,
+    FBREF_WAIT_SECONDS,
+    TARGET_LEAGUE,
+    TARGET_TEAMS_FILE,
+    chrome_driver_kwargs,
+)
+from fbref_utils import wait_for_fbref_standings
+
 print("Checking Details on desired Leagues...")
 
-TARGET_LEAGUE = "Premier League"
-
 options = uc.ChromeOptions()
-driver = uc.Chrome(options=options, version_main=148)
+driver = uc.Chrome(options=options, **chrome_driver_kwargs())
 
 target_teams = []
 
 try:
     print("Establishing trusted session...")
-    # 1. Go directly to the Competitions Master Page
-    driver.get("https://fbref.com/en/comps/")
-    time.sleep(6)
+    league_url = FBREF_LEAGUE_URL
 
-    print(f"Locating the {TARGET_LEAGUE}...")
-    
-    # 2. Extract the exact URL from the HTML rather than trying to click the screen
-    soup = BeautifulSoup(driver.page_source, 'html.parser')
-    league_url = None
-    
-    for a in soup.find_all('a'):
-        if a.text and TARGET_LEAGUE.lower() in a.text.lower():
-            # Ensure it is an actual competition link and not a random article
-            if a.has_attr('href') and '/comps/' in a['href']:
-                league_url = "https://fbref.com" + a['href']
-                break
+    # The competitions index is frequently blocked or changed. Prefer a stable,
+    # configured competition page and retain index discovery for other leagues.
+    if not league_url:
+        driver.get("https://fbref.com/en/comps/")
+        time.sleep(6)
+        print(f"Locating the {TARGET_LEAGUE} from the competitions index...")
+        soup = BeautifulSoup(driver.page_source, 'html.parser')
+        for a in soup.find_all('a'):
+            if a.text and TARGET_LEAGUE.lower() in a.text.lower():
+                if a.has_attr('href') and '/comps/' in a['href']:
+                    league_url = "https://fbref.com" + a['href']
+                    break
                 
     if league_url:
-        print(f"Link acquired. Navigating to: {league_url}")
+        print(f"Navigating directly to: {league_url}")
         driver.get(league_url)
-        time.sleep(5)
+        wait_for_fbref_standings(driver, FBREF_WAIT_SECONDS)
     else:
         print(f"Error: Could not find a link for {TARGET_LEAGUE}.")
-        driver.quit()
-        sys.exit()
+        sys.exit(1)
 
     print("Scanning current league standings...")
     # Update the soup variable for the new page
@@ -69,7 +72,7 @@ try:
         for t in bottom_5: 
             print(f"  {t}")
         
-        with open("target_teams.txt", "w", encoding="utf-8") as f:
+        with TARGET_TEAMS_FILE.open("w", encoding="utf-8") as f:
             for team in target_teams:
                 f.write(f"{team}\n")
         print("\nLocked 'target_teams.txt' for the data pipeline.")
@@ -80,6 +83,8 @@ try:
 finally:
     try:
         driver.quit()
+        # undetected-chromedriver calls quit() again from __del__ on Windows.
+        driver.__class__.__del__ = lambda self: None
     except:
         pass
     print("Reconnaissance complete.")
